@@ -1,1 +1,44 @@
-bmFtZTogQnVpbGQgQVBKCgphbToKICBwdXNoOgogICAgYnJhbmNoZXM6IFttYWluXQogIHdvcmtmbG93X2Rpc3BhdGNoOgoKam9iczoKICBidWlsZDoKICAgIHJ1bnMtb246IHVidW50dS0yNC4wNAogICAgc3RlcHM6CiAgICAgIC0gbmFtZTogQ2hlY2tvdXQKICAgICAgICB1c2VzOiBhY3Rpb25zL2NoZWNrb3V0QHY0CiAgICAgIC0gbmFtZTogU2V0IHVwIE5vZGUuanMKICAgICAgICB1c2VzOiBhY3Rpb25zL3NldHVwLW5vZGUudjQKICAgICAgICB3aXRoOgogICAgICAgICAgbm9kZS12ZXJzaW9uOiAiMjIiCiAgICAgIC0gbmFtZTogU2V0IHVwIEpESyAyMQogICAgICAgIHVzZXM6IGFjdGlvbnMvc2V0dXAtamF2YUB2NAogICAgICAgIHdpdGg6CiAgICAgICAgICBkaXN0cmlidXRpb246IHRlbXVyaW4KICAgICAgICAgIGphdmEtdmVyc2lvbjogIjIxIgogICAgICAtIG5hbWU6IERvd25sb2FkIHByb2plY3QgYnVuZGxlIChpbmNsdWRlcyBwcmVidWlsdCB3d3cvIGFuZCBhbGwgYXNzZXRzKQogICAgICAgIHJ1bjogfAogICAgICAgICAgY3VybCAtTCAtbyAvdG1wL1BSTy1BUEstUHJvamVjdC56aXAgImh0dHBzOi8vbXVzZS5haS9maWxlcy8xNDI2NjE0MjczODc3MzY3LzE1ODgxNjY5Mzk4MTI1MzcvaWFneWJkZmFvM3JtOW83dWx2ejM2NG4xL1BSTy1BUEstUHJvamVjdC1tb2JpbGUtZml4ZXM1ZC56aXAiCiAgICAgICAgICB1bnppcCAtcSAvdG1wL1BSTy1BUEstUHJvamVjdC56aXAgLWQgL3RtcC9idW5kbGUKICAgICAgICAgIGxzIC90bXAvYnVuZGxlL3Byby1hcGstcGFja2FnZS9wcm8tbW9iaWxlL3d3dy9pbmRleC5odG1sCiAgICAgIC0gbmFtZTogSW5zdGFsbCBkZXBlbmRlbmNpZXMKICAgICAgICB3b3JraW5nLWRpcmVjdG9yeTogL3RtcC9idW5kbGUvcHJvLWFway1wYWNrYWdlL3Byby1tb2JpbGUKICAgICAgICBydW46IG5wbSBjaQogICAgICAtIG5hbWU6IFN5bmMgQ2FwYWNpdG9yIHRvIEFuZHJvaWQKICAgICAgICB3b3JraW5nLWRpcmVjdG9yeTogL3RtcC9idW5kbGUvcHJvLWFway1wYWNrYWdlL3Byby1tb2JpbGUKICAgICAgICBydW46IG5weCBjYXAgc3luYyBhbmRyb2lkCiAgICAgIC0gbmFtZTogQnVpbGQgZGVidWcgQVBLLAogICAgICAgIHdvcmtpbmctZGlyZWN0b3J5OiAvdG1wL2J1bmRsZS9wcm8tYXBrLXBhY2thZ2UvcHJvLW1vYmlsZS9hbmRyb2lkCiAgICAgICAgcnVuOiB8CiAgICAgICAgICBjaG1vZCAreCBncmFkbGV3CiAgICAgICAgICAuL2dyYWRsZXcgYXNzZW1ibGVEZWJ1ZwogICAgICAtIG5hbWU6IFVwbG9hZCBBUEsKICAgICAgICB1c2VzOiBhY3Rpb25zL3VwbG9hZC1hcnRpZmFjdEB2NAogICAgICAgIHdpdGg6CiAgICAgICAgICBuYW1lOiBQUk8tRXBveHktZGVidWctYXBrCiAgICAgICAgICBwYXRoOiAvdG1wL2J1bmRsZS9wcm8tYXBrLXBhY2thZ2UvcHJvLW1vYmlsZS9hbmRyb2lkL2FwcC9idWlsZC9vdXRwdXRzL2Fway9kZWJ1Zy9hcHAtZGVidWcuYXBrCiAgICAgICAgICBpZi1uby1maWxlcy1mb3VuZDogZXJyb3IK
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Download project bundle (includes prebuilt www/ and all assets)
+        run: |
+          curl -L -o /tmp/PRO-APK-Project.zip "https://muse.ai/files/1426614273877367/1588166939812537/iagybdfao3rm9o7ulvz364n1/PRO-APK-Project-mobile-fixes5d.zip"
+          unzip -q /tmp/PRO-APK-Project.zip -d /tmp/bundle
+          ls /tmp/bundle/pro-apk-package/pro-mobile/www/index.html
+      - name: Install dependencies
+        working-directory: /tmp/bundle/pro-apk-package/pro-mobile
+        run: npm ci
+      - name: Sync Capacitor to Android
+        working-directory: /tmp/bundle/pro-apk-package/pro-mobile
+        run: npx cap sync android
+      - name: Build debug APK
+        working-directory: /tmp/bundle/pro-apk-package/pro-mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PRO-Epoxy-debug-apk
+          path: /tmp/bundle/pro-apk-package/pro-mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
