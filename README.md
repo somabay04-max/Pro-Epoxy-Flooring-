@@ -23,5 +23,8 @@ Builds the PRO ERP Android app (APK) with GitHub Actions.
 
 ## Current bundle
 
-- `PRO-APK-Project-mobile-fixes7.zip` (fixes7, 79,478,317 bytes,
-  SHA-256 `eb9c5529663114af4bb0f2012faeca55bdad7548682779e51940b20ed1ec6afd`)
+- `PRO-APK-Project-mobile-fixes7.zip` (fixes7, 79,478,540 bytes,
+  SHA-256 `1acbf7d2f751a1a619aa692a46a24d2c6e7c77fe0fa84a30f3cd23c2fb3e83e4`)
+- Lock file fixed 2026-12-03: `package-lock.json` now includes the two
+  Drive-upload plugins (`@capacitor/browser`, `capacitor-secure-storage-plugin`)
+  so `npm ci` passes.
