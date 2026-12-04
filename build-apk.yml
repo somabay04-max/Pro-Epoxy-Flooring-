@@ -40,6 +40,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: PRO-Epoxy-debug-apk
+          name: PRO-Epoxy-ERP
           path: /tmp/bundle/pro-apk-package/pro-mobile/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
